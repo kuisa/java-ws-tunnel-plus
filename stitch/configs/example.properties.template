@@ -1,0 +1,30 @@
+# TEMPLATE -- rename to <your-server>.properties to build a jar for it.
+# Files ending in .template are ignored by the CI matrix.
+# Copy this file, adjust the name, and keep the ${VAR} placeholders: the values
+# come from the SERVER_CONFIGS repo secret (see SERVER_CONFIGS.sample.json).
+
+# name shown in Telegram notifications and the VLESS subscription link
+server.name=My Server
+
+# ---- VLESS over WebSocket server ----
+vless.uuid=${VLESS_UID}
+vless.port=65534
+
+# ---- ctun reverse tunnel (leave host/token empty to disable) ----
+tunnel.host=${TUNNEL_HOST}
+tunnel.port=${TUNNEL_PORT}
+tunnel.token=${TUNNEL_TOKEN}
+tunnel.client=
+tunnel.localPort=65534
+tunnel.conns=2
+tunnel.verbose=false
+# public ingress port, only used for the Telegram notification
+tunnel.ingressPort=55000
+
+# ---- Telegram notifications (leave empty to disable) ----
+tg.token=${TG_TOKEN}
+tg.chatId=${TG_CHAT_ID}
+
+# ---- Komari monitoring probe (leave empty to disable) ----
+komari.host=${KOMARI_HOST}
+komari.token=${KOMARI_TOKEN}

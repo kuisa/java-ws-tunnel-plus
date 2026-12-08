@@ -1,0 +1,20 @@
+{
+  "alpha": {
+    "VLESS_UID": "6021c57c-fdf0-44b4-b688-135568139d30",
+    "TUNNEL_HOST": "tunnel.example.com",
+    "TUNNEL_PORT": "65000",
+    "TUNNEL_TOKEN": "ct_xxx",
+    "TG_TOKEN": "123456:ABCdef",
+    "TG_CHAT_ID": "123456789",
+    "KOMARI_HOST": "https://komari.example.com",
+    "KOMARI_TOKEN": "komari_client_token"
+  },
+  "beta": {
+    "VLESS_UID": "11111111-2222-3333-4444-555555555555",
+    "TUNNEL_HOST": "tunnel2.example.com",
+    "TUNNEL_PORT": "65000",
+    "TUNNEL_TOKEN": "ct_yyy",
+    "TG_TOKEN": "987654:XYZabc",
+    "TG_CHAT_ID": "987654321"
+  }
+}

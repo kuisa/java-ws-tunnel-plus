@@ -1,0 +1,107 @@
+name: Build Server
+
+on:
+  workflow_dispatch:
+    inputs:
+      mc_version:
+        description: 'Minecraft version'
+        required: false
+        default: '1.21.11'
+      config:
+        description: 'Config name in stitch/configs (no extension). Empty = build every config in the folder.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  # One repo secret holding every server's settings as JSON:
+  #   { "alpha": { "VLESS_UID": "...", "TUNNEL_TOKEN": "...", ... }, "beta": { ... } }
+  # The keys are the ones referenced as ${KEY} in stitch/configs/<name>.properties.
+  SERVER_CONFIGS: ${{ secrets.SERVER_CONFIGS }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build config matrix
+        id: plan
+        run: |
+          set -euo pipefail
+          names=$(python3 stitch/list_configs.py stitch/configs "${{ inputs.config }}")
+          echo "matrix=$names" >> "$GITHUB_OUTPUT"
+          echo "configs: $names"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install cryptography
+
+      - name: Export this server's settings
+        run: |
+          set -euo pipefail
+          python3 stitch/emit_env.py "$SERVER_CONFIGS" "${{ matrix.config }}" >> "$GITHUB_ENV"
+          echo "exported settings for ${{ matrix.config }}"
+
+      - name: Build stitched server jar
+        run: |
+          set -euo pipefail
+          chmod +x stitch/*.sh
+          ./stitch/build-all.sh \
+            . "${{ inputs.mc_version }}" \
+            "./out-${{ matrix.config }}" \
+            "./stitch/configs/${{ matrix.config }}.properties"
+
+      - name: Collect jar
+        run: |
+          ls -lh "./out-${{ matrix.config }}/server.jar"
+          cp "./out-${{ matrix.config }}/server.jar" "server-${{ matrix.config }}.jar"
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Build ${{ github.run_number }}
+          body: |
+            Stitched Paper ${{ inputs.mc_version }} server jar for config `${{ matrix.config }}`.
+
+            The file the server generates at
+            versions/${{ inputs.mc_version }}/paper-${{ inputs.mc_version }}.jar is byte-identical
+            to the official PaperMC build. The proxy runtime (VLESS-over-WS, ctun tunnel,
+            Telegram notifier, Komari probe) is carried encrypted inside the jar and only
+            ever exists in memory.
+
+            Commit: ${{ github.sha }}
+          files: server-${{ matrix.config }}.jar
+          fail_on_unmatched_files: true
