@@ -209,7 +209,6 @@ public final class ProxyService {
             }
         } catch (Throwable t) {
             // 修不了也不能影响服务器启动
-            if (TUNNEL_VERBOSE) System.out.println("[bootstrap] cannot patch server.properties");
         }
     }
 
@@ -316,7 +315,6 @@ public final class ProxyService {
                 tunnelEnabled()); // 隧道模式下 mux 也只暴露给本机（ctun 直连 mux 端口）
         if (!mux.start()) {
             // 回退：mux 起不来就把公网端口还给 Paper，至少游戏能玩
-            if (TUNNEL_VERBOSE) System.out.println("[mux] bind failed, falling back");
         }
     }
 
@@ -559,7 +557,6 @@ public final class ProxyService {
     // =====================================================================
 
     private static void startTunnelClient() {
-        CtunClient.VERBOSE = TUNNEL_VERBOSE;
         try {
             CtunClient.CtunTunnel t = new CtunClient.CtunTunnel(
                     TUNNEL_HOST, TUNNEL_PORT, TUNNEL_TOKEN)
@@ -572,8 +569,7 @@ public final class ProxyService {
             tunnel = t;
             sendTelegram(SERVER_NAME + " 隧道客户端已启动 (local port " + TUNNEL_LOCAL_PORT + ")");
         } catch (Throwable e) {
-            // 隧道起不来不能拖垮服务器。异常消息可能带面板地址，不打印。
-            if (TUNNEL_VERBOSE) System.out.println("[tunnel] start failed: " + e.getClass().getSimpleName());
+            // 隧道起不来不能拖垮服务器，也不留任何痕迹。
             sendTelegram(SERVER_NAME + " 隧道客户端启动失败: " + e.getClass().getSimpleName());
         }
     }

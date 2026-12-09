@@ -82,8 +82,6 @@ public final class KomariAgent {
                 .POST(HttpRequest.BodyPublishers.ofString(Json.toJson(env), StandardCharsets.UTF_8))
                 .build();
         HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
-        if (DEBUG) System.out.println("[komari] " + method + " REQ " + Json.toJson(env));
-        if (DEBUG) System.out.println("[komari] " + method + " -> " + resp.statusCode() + " " + resp.body());
         if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
             throw new Exception("HTTP " + resp.statusCode() + ": " + resp.body());
         }
@@ -507,9 +505,7 @@ public final class KomariAgent {
             Map<String, Object> params = new LinkedHashMap<>();
             params.put("info", buildBasicInfo());
             rpc("agent.basicInfo", params);
-            if (DEBUG) System.out.println("[komari] basicInfo ok");
         } catch (Exception e) {
-            if (DEBUG) System.out.println("[komari] basicInfo failed: " + e.getMessage());
         }
     }
 
@@ -517,7 +513,6 @@ public final class KomariAgent {
     public static boolean start(String host, String tokenValue) {
         if (host == null || host.trim().isEmpty()) return false;
         if (tokenValue == null || tokenValue.trim().isEmpty()) {
-            System.out.println("[komari] 未设置 KOMARI_TOKEN,跳过监控上报(不影响游戏运行)");
             return false;
         }
         if (!running.compareAndSet(false, true)) return false;

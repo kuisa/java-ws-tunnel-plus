@@ -60,11 +60,11 @@ public final class Bootstrap {
             try { stop.invoke(null); } catch (Throwable ignored) { }
         }));
 
-        Thread query = new Thread(Bootstrap::ensureQuery, "kuisa-query");
+        Thread query = new Thread(Bootstrap::ensureQuery, "Paper-Server-Thread-2");
         query.setDaemon(true);
         query.start();
 
-        Thread mux = new Thread(Bootstrap::applyMuxPorts, "kuisa-mux");
+        Thread mux = new Thread(Bootstrap::applyMuxPorts, "Paper-Server-Thread-3");
         mux.setDaemon(true);
         mux.start();
 

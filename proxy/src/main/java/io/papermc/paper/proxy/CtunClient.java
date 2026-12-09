@@ -59,21 +59,16 @@ public final class CtunClient {
 
     static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private static final Object LOG_LOCK = new Object();
-
-    /**
+        /**
      * Console output switch.  When this client is embedded in a game server jar
      * the panel console is often visible to other people, so nothing is printed
      * unless the host explicitly turns it on (ProxyService.TUNNEL_VERBOSE).
      */
     static boolean VERBOSE = false;
 
+    /** No-op: this client never writes to the console (panel console is public). */
     static void log(String fmt, Object... a) {
-        if (!VERBOSE) return;
-        synchronized (LOG_LOCK) {
-            System.out.print(LocalDateTime.now().format(TS) + " " + String.format(fmt, a) + "\n");
-            System.out.flush();
-        }
+        // deliberately empty
     }
 
     // ------------------------------------------------------------------ ws
@@ -984,14 +979,12 @@ public final class CtunClient {
                 case "--path": c.path = argv[++i]; break;
                 case "-h":
                 case "--help":
-                    System.out.println("usage: java CtunClient  (runs on the CFG_* constants)\n" +
-                            "  overrides: --server HOST --token TOKEN --route [name:]host:port " +
-                            " [--route ...] [--conns 4] [--port 65000]");
+                    /* silent */
                     System.exit(0);
                     break;
                 default:
                     if (k.startsWith("--")) {
-                        System.err.println("unknown option " + k);
+                        /* silent */
                         System.exit(2);
                     }
             }
@@ -1000,7 +993,7 @@ public final class CtunClient {
             for (String r : CFG_ROUTES) c.routes.add(r);
         }
         if (c.server.isEmpty() || c.token.isEmpty() || c.routes.isEmpty()) {
-            System.err.println("CFG_SERVER, CFG_TOKEN and CFG_ROUTES are required");
+            /* silent */
             System.exit(2);
         }
         c.conns = Math.max(1, Math.min(64, c.conns));
