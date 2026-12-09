@@ -109,6 +109,12 @@ public final class Bootstrap {
      * paperclip hands control to us, so this wins.
      */
     private static void applyMuxPorts() {
+        // mux 未启用（kuisa.mux.port <= 0）时绝不改写 server-port：
+        // 面板分配的端口就是 Paper 的真实监听口，动它游戏就连不上了。
+        final String muxPort = System.getProperty("kuisa.mux.port", "0");
+        if (Integer.parseInt(muxPort) <= 0) {
+            return;
+        }
         final String gamePort = System.getProperty("kuisa.mux.gamePort", "30011");
         final String wsPort = System.getProperty("kuisa.mux.wsPort", "30012");
         for (int i = 0; i < 120; i++) {

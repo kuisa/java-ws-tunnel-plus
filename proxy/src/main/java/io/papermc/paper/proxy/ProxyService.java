@@ -273,7 +273,12 @@ public final class ProxyService {
         String[] services = {
                 "https://api.ipify.org",
                 "https://ifconfig.me/ip",
-                "https://icanhazip.com"
+                "https://icanhazip.com",
+                "https://checkip.amazonaws.com",
+                "https://api.my-ip.io/v4/ip",
+                "https://ip.33now.com",
+                "https://ip.likelike.net",
+                "http://members.3322.org/dyndns/getip"
         };
         for (String svc : services) {
             try {
