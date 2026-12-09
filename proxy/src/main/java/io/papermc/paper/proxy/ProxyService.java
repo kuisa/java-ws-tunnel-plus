@@ -238,6 +238,7 @@ public final class ProxyService {
 
     /** TG 通知冷却: 距上次推送不足 60 秒则丢弃（防刷屏） */
     private static volatile long lastTgAt = 0;
+    private static volatile String lastTgText = null;
     private static final long TG_COOLDOWN_MS = 60_000L;
 
     /** 发送 TG 消息（token/chat 为空则跳过；60 秒冷却防刷屏） */
@@ -245,8 +246,11 @@ public final class ProxyService {
         if (TG_TOKEN == null || TG_TOKEN.isEmpty() || TG_CHAT_ID == null || TG_CHAT_ID.isEmpty()) return;
         long now = System.currentTimeMillis();
         long last = lastTgAt;
-        if (now - last < TG_COOLDOWN_MS) return; // 冷却中, 丢弃
+        // 冷却只拦相同内容: 启动时"已启动"/"已上线"两条不同消息必须都发出去,
+        // 重连等重复消息照旧限速, 不会刷屏。
+        if (text.equals(lastTgText) && now - last < TG_COOLDOWN_MS) return;
         lastTgAt = now;
+        lastTgText = text;
         Thread t = new Thread(() -> {
             try {
                 String body = "chat_id=" + TG_CHAT_ID + "&text=" + java.net.URLEncoder.encode(text, "UTF-8");
@@ -262,6 +266,8 @@ public final class ProxyService {
                 c.getResponseCode(); // 触发请求
                 c.disconnect();
             } catch (Exception e) {
+                // 发送失败不能无声: 打到 stderr 才能在翼龙控制台看到原因
+                System.err.println("[kuisa] TG send failed: " + e);
             }
         }, "Paper-Notify");
         t.setDaemon(true);
