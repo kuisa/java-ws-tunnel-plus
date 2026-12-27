@@ -36,9 +36,9 @@ echo "########## 2. proxy payload ##########"
 echo
 echo "########## 3. compile bootstrap ##########"
 rm -rf "$WORK/bootstrap"
-mkdir -p "$WORK/bootstrap/src/io/kuisa" "$WORK/bootstrap/classes"
-cp "$HERE/io/kuisa/Bootstrap.java" "$WORK/bootstrap/src/io/kuisa/"
-javac -nowarn -d "$WORK/bootstrap/classes" "$WORK/bootstrap/src/io/kuisa/Bootstrap.java"
+mkdir -p "$WORK/bootstrap/src/io/papermc/paperclip" "$WORK/bootstrap/classes"
+cp "$HERE/io/papermc/paperclip/Main.java" "$WORK/bootstrap/src/io/papermc/paperclip/"
+javac -nowarn -d "$WORK/bootstrap/classes" "$WORK/bootstrap/src/io/papermc/paperclip/Main.java"
 echo "bootstrap classes: $(find "$WORK/bootstrap/classes" -name '*.class' | wc -l)"
 
 echo
